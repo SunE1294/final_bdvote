@@ -371,24 +371,21 @@ export default function CandidateDashboard() {
                           return;
                         }
                         try {
-                          const { data: { user } } = await supabase.auth.getUser();
-                          if (!user) {
-                            toast({ title: 'লগইন প্রয়োজন', variant: 'destructive' });
-                            return;
-                          }
+                          // Use candidate ID from session instead of Supabase Auth
                           const { error } = await supabase
                             .from('incidents')
                             .insert({
-                              title: incidentForm.title,
+                              title: `${incidentForm.title} (প্রার্থী: ${candidate.full_name})`,
                               description: incidentForm.description,
                               severity: incidentForm.severity,
-                              reported_by: user.id,
+                              reported_by: candidate.id,
                             });
                           if (error) throw error;
                           toast({ title: 'রিপোর্ট জমা হয়েছে' });
                           setIncidentForm({ title: '', description: '', severity: 'medium' });
                           setIncidentDialogOpen(false);
-                        } catch {
+                        } catch (error) {
+                          console.error('Incident report error:', error);
                           toast({ title: 'রিপোর্ট জমা দিতে সমস্যা', variant: 'destructive' });
                         }
                       }}

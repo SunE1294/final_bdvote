@@ -111,8 +111,8 @@ export default function Verification() {
       const data = await extractIdCardData(file);
       setOcrProgress(80);
 
-      const cleanNid = data.voterId.replace(/\D/g, '').slice(0, 16);
-      if (cleanNid.length !== 16) {
+      const cleanNid = data?.voterId ? data.voterId.replace(/\D/g, '').slice(0, 16) : '';
+      if (!cleanNid || cleanNid.length !== 16) {
         setErrorMessage("আইডি ভুল পড়া হয়েছে। পরিষ্কার ছবি তুলুন।");
         setOcrProgress(0);
         setIsProcessing(false);
@@ -145,7 +145,7 @@ export default function Verification() {
 
       toast({
         title: 'আইডি কার্ড যাচাই সফল',
-        description: `${data.fullName || voter.full_name} - আইডি: ${cleanNid}`,
+        description: `${voter.full_name} - আইডি: ${cleanNid}`,
       });
 
       setTimeout(() => {
@@ -174,8 +174,8 @@ export default function Verification() {
       const data = await extractIdCardData(file);
       setOcrProgress(70);
 
-      const cleanNid = data.voterId.replace(/\D/g, '').slice(0, 16);
-      if (cleanNid.length !== 16) {
+      const cleanNid = data?.voterId ? data.voterId.replace(/\D/g, '').slice(0, 16) : '';
+      if (!cleanNid || cleanNid.length !== 16) {
         setErrorMessage("আইডি ভুল পড়া হয়েছে।");
         setOcrProgress(0);
         setIsProcessing(false);
@@ -208,7 +208,7 @@ export default function Verification() {
 
       toast({
         title: 'আইডি কার্ড যাচাই সফল',
-        description: `${data.fullName || voter.full_name} - আইডি: ${cleanNid}`,
+        description: `${voter.full_name} - আইডি: ${cleanNid}`,
       });
 
       setTimeout(() => {
@@ -246,16 +246,22 @@ export default function Verification() {
       });
 
       if (error || !data?.verification_token) {
+        console.error('Edge Function Error Details:', error, data);
         const msg = data?.error || error?.message || 'যাচাই সম্পন্ন করা যায়নি';
-        setErrorMessage(msg);
+        setErrorMessage(`Error: ${msg}`);
         setIsProcessing(false);
         return;
       }
 
-      // Store ONLY the HMAC token + photo_url needed for the ballot face re-check.
-      // Never store the full voter record — only minimal fields.
+      // Store info needed for the dashboard and ballot.
       sessionStorage.setItem('voter_verification_token', data.verification_token);
-      sessionStorage.setItem('verified_voter', JSON.stringify({ photo_url: voterData.photo_url }));
+      sessionStorage.setItem('verified_voter', JSON.stringify({ 
+        id: voterData.id, 
+        voter_id: voterData.voter_id,
+        full_name: voterData.full_name,
+        photo_url: voterData.photo_url 
+      }));
+      sessionStorage.setItem('verified_voter_id', voterData.id);
       sessionStorage.setItem('verified_voter_name', voterData.full_name);
     } catch (err) {
       console.error('confirm-verification call failed:', err);
@@ -397,7 +403,7 @@ export default function Verification() {
                 <span className="text-xs sm:text-sm text-muted-foreground">ধাপ {currentStepIndex + 1} / {steps.length}</span>
               </div>
               <Progress value={progressPercent} className="h-1.5 sm:h-2" />
-              {extractedData && voterData && (
+              {extractedData?.voterId && voterData?.full_name && (
                 <p className="text-xs sm:text-sm text-success mt-2">
                   ✅ {voterData.full_name} (আইডি: {extractedData.voterId})
                 </p>
@@ -591,10 +597,10 @@ export default function Verification() {
                         )}
 
                         {/* Extracted data preview */}
-                        {extractedData && currentStep === 'id-scan' && (
+                        {extractedData?.voterId && voterData?.full_name && currentStep === 'id-scan' && (
                           <div className="mb-4 bg-success/10 border border-success/20 rounded-lg p-3">
                             <p className="text-xs sm:text-sm text-success font-medium">
-                              ✅ আইডি: {extractedData.voterId} | নাম: {extractedData.fullName || 'N/A'} | নির্ভুলতা: {extractedData.confidence.toFixed(0)}%
+                              ✅ আইডি: {extractedData.voterId} | নাম: {voterData.full_name}
                             </p>
                           </div>
                         )}

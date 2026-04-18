@@ -24,7 +24,7 @@ const TOKEN_TTL_MS   = 10 * 60 * 1000; // must match confirm-verification
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': ALLOWED_ORIGIN || '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
 const BD_VOTE_ABI = [
@@ -94,7 +94,7 @@ async function verifyToken(token: string, secret: string): Promise<string | null
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response('ok', { status: 200, headers: corsHeaders });
   }
 
   const json = (body: object, status = 200) =>

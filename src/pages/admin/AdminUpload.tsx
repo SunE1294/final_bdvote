@@ -41,7 +41,7 @@ export default function AdminUpload() {
       preview: URL.createObjectURL(file),
       id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
     }));
-    
+
     setUploadedFiles(prev => [...prev, ...newFiles]);
     setIsProcessing(true);
     setSaveResult(null);
@@ -49,7 +49,7 @@ export default function AdminUpload() {
 
     const newVoters: ProcessedVoter[] = [];
     const totalFiles = newFiles.length;
-    
+
     for (let i = 0; i < newFiles.length; i++) {
       const fileItem = newFiles[i];
       try {
@@ -95,14 +95,14 @@ export default function AdminUpload() {
   }, []);
 
   const handleToggleEdit = useCallback((id: string) => {
-    setProcessedVoters(prev => prev.map(v => 
+    setProcessedVoters(prev => prev.map(v =>
       v.id === id ? { ...v, isEditing: !v.isEditing } : v
     ));
   }, []);
 
   const handleSaveToDatabase = useCallback(async () => {
     const validVoters = processedVoters.filter(v => v.voterId && v.fullName);
-    
+
     if (validVoters.length === 0) {
       toast.error('সেভ করার মতো কোনো বৈধ ভোটার নেই');
       return;
@@ -110,18 +110,18 @@ export default function AdminUpload() {
 
     setIsSaving(true);
     setSaveResult(null);
-    
+
     let success = 0;
     let failed = 0;
 
     // Batch insert for better performance
     const votersToInsert = [];
-    
+
     for (const voter of validVoters) {
       try {
         const fileItem = uploadedFiles.find(f => f.id === voter.id);
         let photoUrl = '';
-        
+
         if (fileItem) {
           const fileName = `${voter.voterId}-${Date.now()}.jpg`;
           const { data: storageData, error: storageError } = await supabase.storage
@@ -167,11 +167,11 @@ export default function AdminUpload() {
 
     if (success > 0) {
       toast.success(`${success}টি ভোটার সফলভাবে সেভ হয়েছে`);
-      
+
       // Invalidate queries to refresh data
       queryClient.invalidateQueries({ queryKey: ['voters'] });
       queryClient.invalidateQueries({ queryKey: ['voter-stats'] });
-      
+
       // Clear saved voters
       const savedIds = validVoters.map(v => v.id);
       setProcessedVoters(prev => prev.filter(v => !savedIds.includes(v.id)));
@@ -192,7 +192,7 @@ export default function AdminUpload() {
   }), [processedVoters]);
 
   const headerActions = processedVoters.length > 0 ? (
-    <Button 
+    <Button
       onClick={handleSaveToDatabase}
       disabled={isSaving || validCount === 0}
       className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-4 text-xs sm:text-sm"
@@ -238,8 +238,8 @@ export default function AdminUpload() {
       {saveResult && (
         <Alert className={cn(
           "text-xs sm:text-sm",
-          saveResult.failed > 0 
-            ? "border-yellow-500/50 bg-yellow-50 dark:bg-yellow-950/20" 
+          saveResult.failed > 0
+            ? "border-yellow-500/50 bg-yellow-50 dark:bg-yellow-950/20"
             : "border-green-500/50 bg-green-50 dark:bg-green-950/20"
         )}>
           <CheckCircle2 className="size-3.5 sm:size-4" />

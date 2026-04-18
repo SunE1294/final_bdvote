@@ -146,7 +146,7 @@ export default function AdminSettings() {
               />
             </div>
           </div>
-          
+
           <div className="flex flex-col sm:flex-row gap-3">
             <Button onClick={handleSave} disabled={saveMutation.isPending} className="flex-1 sm:flex-none">
               {saveMutation.isPending ? 'সংরক্ষণ হচ্ছে...' : 'সময়সূচি সংরক্ষণ করুন'}

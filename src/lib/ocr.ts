@@ -91,15 +91,29 @@ export async function extractIdCardData(imageFile: File): Promise<ExtractedData>
       const match = text.match(pattern);
       if (match && match[1]) {
         const extractedName = match[1].trim();
-        // Filter out common false positives
+        // Filter out common false positives and metadata
+        const lowerName = extractedName.toLowerCase();
         if (!extractedName.match(/^\d+$/) && 
             extractedName.length >= 3 &&
-            !extractedName.toLowerCase().includes('university') &&
-            !extractedName.toLowerCase().includes('college') &&
-            !extractedName.toLowerCase().includes('department') &&
-            !extractedName.toLowerCase().includes('card') &&
-            !extractedName.toLowerCase().includes('student') &&
-            !extractedName.toLowerCase().includes('identity')) {
+            !lowerName.includes('university') &&
+            !lowerName.includes('college') &&
+            !lowerName.includes('department') &&
+            !lowerName.includes('faculty') &&
+            !lowerName.includes('engineering') &&
+            !lowerName.includes('science') &&
+            !lowerName.includes('software') &&
+            !lowerName.includes('technology') &&
+            !lowerName.includes('session') &&
+            !lowerName.includes('batch') &&
+            !lowerName.includes('card') &&
+            !lowerName.includes('student') &&
+            !lowerName.includes('identity') &&
+            !lowerName.includes('valid') &&
+            !lowerName.includes('blood') &&
+            !lowerName.includes('group') &&
+            !lowerName.includes('birth') &&
+            !lowerName.includes('issue') &&
+            !lowerName.includes('holder')) {
           fullName = extractedName;
           console.log('Matched name:', fullName, 'with pattern:', pattern);
           break;
@@ -112,26 +126,27 @@ export async function extractIdCardData(imageFile: File): Promise<ExtractedData>
       const lines = text.split('\n')
         .map(line => line.trim())
         .filter(line => {
+          const lower = line.toLowerCase();
           return line.length >= 3 && 
                  line.length <= 50 && 
                  !/^\d+$/.test(line) &&           // Not just numbers
-                 !/\d{5,}/.test(line) &&          // No long number sequences (5+)
+                 !/\d{7,}/.test(line) &&          // No long number sequences
                  !line.includes('@') &&            // Not email
                  !line.match(/^[A-Z]{2,5}\d/) &&  // Not codes like CSE101
-                 !/university|college|department|card|identity/i.test(line);
+                 !/university|college|department|faculty|engineering|science|software|session|batch|card|identity|valid|blood|group|birth|issue/i.test(line);
         });
       
       console.log('Filtered candidate lines:', lines);
       
       if (lines.length > 0) {
-        // Prefer lines with Bengali or proper English names
-        const nameLine = lines.find(line => 
-          /[\u0980-\u09FF]/.test(line) ||         // Has Bengali
-          /^[A-Z][a-z]+ [A-Z][a-z]+/.test(line) || // Proper name format
-          /^[A-Z]+ [A-Z]+ [A-Z]+$/.test(line)    // ALL CAPS name
-        ) || lines[0];
+        // High quality candidates: Starts with common name prefixes or in ALL CAPS or Bengali
+        const highQualityLine = lines.find(line => 
+          /^(Md\.|Mohammad|Mst\.|Mr\.|Mrs\.|Syed|Sk\.)/i.test(line) || 
+          /^[\u0980-\u09FF]/.test(line) ||
+          (/^[A-Z\s.-]+$/.test(line) && line.split(' ').length >= 2 && !/DAFFODIL/i.test(line))
+        );
         
-        fullName = nameLine;
+        fullName = highQualityLine || lines[0];
         console.log('Fallback name extracted:', fullName);
       }
     }

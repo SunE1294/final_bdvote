@@ -59,13 +59,12 @@ export default function AdminLogin() {
   });
 
   const onLogin = async (data: LoginFormValues) => {
-    // Demo login
-    if (data.email === 'admin@bdvote.com' && data.password === 'admin123') {
-      sessionStorage.setItem('bd-vote-admin-demo-session', 'true');
-      toast({ title: 'লগইন সফল', description: 'অ্যাডমিন প্যানেলে স্বাগতম (ডেমো মোড)!' });
-      navigate('/admin');
-      return;
-    }
+    // We no longer intercept demo login with session storage ONLY.
+    // Instead, we allow it to proceed to supabase.auth.signInWithPassword 
+    // so that the user gets a real JWT token and RLS policies work.
+    
+    // Auto-setup for showcase: if the user hasn't created this account in Supabase yet,
+    // they should do so in the Supabase Dashboard first.
 
     setIsLoading(true);
     try {

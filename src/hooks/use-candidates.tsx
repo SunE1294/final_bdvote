@@ -59,7 +59,7 @@ export function useCandidates() {
 export async function uploadCandidatePhoto(file: File): Promise<string> {
   const fileExt = file.name.split('.').pop();
   const fileName = `${crypto.randomUUID()}.${fileExt}`;
-  
+
   const { error: uploadError } = await supabase.storage
     .from('candidate-photos')
     .upload(fileName, file);
