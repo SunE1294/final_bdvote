@@ -255,11 +255,11 @@ export default function Verification() {
 
       // Store info needed for the dashboard and ballot.
       sessionStorage.setItem('voter_verification_token', data.verification_token);
-      sessionStorage.setItem('verified_voter', JSON.stringify({ 
-        id: voterData.id, 
+      sessionStorage.setItem('verified_voter', JSON.stringify({
+        id: voterData.id,
         voter_id: voterData.voter_id,
         full_name: voterData.full_name,
-        photo_url: voterData.photo_url 
+        photo_url: voterData.photo_url
       }));
       sessionStorage.setItem('verified_voter_id', voterData.id);
       sessionStorage.setItem('verified_voter_name', voterData.full_name);
@@ -427,8 +427,8 @@ export default function Verification() {
                           <div className={cn(
                             "size-10 sm:size-12 rounded-full flex items-center justify-center mb-2",
                             isComplete ? "bg-success text-success-foreground" :
-                            isActive ? "bg-primary text-primary-foreground" :
-                            "bg-muted text-muted-foreground"
+                              isActive ? "bg-primary text-primary-foreground" :
+                                "bg-muted text-muted-foreground"
                           )}>
                             {isComplete ? <CheckCircle className="size-5 sm:size-6" /> : <StepIcon className="size-5 sm:size-6" />}
                           </div>
@@ -454,8 +454,8 @@ export default function Verification() {
                           <div className={cn(
                             "size-10 rounded-full flex items-center justify-center shrink-0",
                             isComplete ? "bg-success text-success-foreground" :
-                            isActive ? "bg-primary text-primary-foreground" :
-                            "bg-muted text-muted-foreground"
+                              isActive ? "bg-primary text-primary-foreground" :
+                                "bg-muted text-muted-foreground"
                           )}>
                             {isComplete ? <CheckCircle className="size-5" /> : <StepIcon className="size-5" />}
                           </div>

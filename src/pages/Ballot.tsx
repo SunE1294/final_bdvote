@@ -58,7 +58,7 @@ export default function Ballot() {
 
   const handleVerificationComplete = async () => {
     setShowFaceVerification(false);
-    
+
     if (!isOnline) {
       addToQueue('vote', { candidateId: selectedCandidateId, candidateName: selectedCandidate?.full_name });
       toast.info('অফলাইন মোড', {
@@ -78,7 +78,7 @@ export default function Ballot() {
       sessionStorage.removeItem('voter_verification_token');
       sessionStorage.removeItem('verified_voter');
       sessionStorage.removeItem('verified_voter_name');
-      
+
       // Show receipt
       setVoteReceipt({
         txHash: result.tx_hash || '',
@@ -344,7 +344,7 @@ export default function Ballot() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <Card 
+                <Card
                   className={cn(
                     "relative overflow-hidden transition-all duration-300 hover:shadow-lg cursor-pointer",
                     selectedCandidateId === candidate.id && "ring-2 ring-primary shadow-lg"
@@ -361,8 +361,8 @@ export default function Ballot() {
 
                   <CardContent className="p-0">
                     <div className="aspect-[4/3] bg-gradient-to-br from-secondary to-muted flex items-center justify-center">
-                      <img 
-                        src={candidate.photo_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${candidate.full_name}&backgroundColor=b6e3f4`} 
+                      <img
+                        src={candidate.photo_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${candidate.full_name}&backgroundColor=b6e3f4`}
                         alt={candidate.full_name}
                         className="w-full h-full object-contain p-4"
                       />
@@ -373,7 +373,7 @@ export default function Ballot() {
                       <p className="text-sm text-primary mb-1">পদবী: {candidate.position}</p>
                       <p className="text-sm text-muted-foreground mb-4">{candidate.party || 'স্বতন্ত্র'}</p>
 
-                      <Button 
+                      <Button
                         variant={selectedCandidateId === candidate.id ? "default" : "outline"}
                         className="w-full"
                         onClick={(e) => {
